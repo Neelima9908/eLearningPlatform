@@ -1,0 +1,198 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ProgressController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.elearning.student_service.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: ProgressController (com.elearning.student_service.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProgressController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.elearning.student_service.controller;
+&nbsp;
+&nbsp;
+&nbsp;import com.elearning.student_service.service.ProgressService;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;/**
+&nbsp; * REST Controller responsible for managing student course progress.
+&nbsp; *
+&nbsp; * &lt;p&gt;
+&nbsp; * Provides endpoints to:
+&nbsp; * &lt;ul&gt;
+&nbsp; *     &lt;li&gt;Record content consumption (video or quiz completion)&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Retrieve overall progress percentage for a course&lt;/li&gt;
+&nbsp; * &lt;/ul&gt;
+&nbsp; * &lt;/p&gt;
+&nbsp; *
+&nbsp; * &lt;p&gt;
+&nbsp; * Base URL: /api/students/progress
+&nbsp; * &lt;/p&gt;
+&nbsp; */
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api/students/progress&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class ProgressController {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Service layer responsible for handling student progress logic.
+&nbsp;     */
+&nbsp;    private final ProgressService progressService;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Records the completion of a learning item (video or quiz)
+&nbsp;     * for a specific student and course.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;
+&nbsp;     * This endpoint is typically called when a student finishes:
+&nbsp;     * &lt;ul&gt;
+&nbsp;     *     &lt;li&gt;A video&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;A quiz&lt;/li&gt;
+&nbsp;     * &lt;/ul&gt;
+&nbsp;     * The service calculates and updates the progress percentage
+&nbsp;     * accordingly.
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param studentName name of the student
+&nbsp;     * @param courseName  name of the course
+&nbsp;     * @param itemType    type of content consumed (e.g., VIDEO or QUIZ)
+&nbsp;     * @param itemKey     unique identifier of the item (URL, ID, or slug)
+&nbsp;     * @return a map containing:
+&nbsp;     *         &lt;ul&gt;
+&nbsp;     *             &lt;li&gt;studentName&lt;/li&gt;
+&nbsp;     *             &lt;li&gt;courseName&lt;/li&gt;
+&nbsp;     *             &lt;li&gt;progressPercent&lt;/li&gt;
+&nbsp;     *         &lt;/ul&gt;
+&nbsp;     */
+&nbsp;    @PatchMapping(&quot;/{studentName}/{courseName}/consume&quot;)
+&nbsp;
+&nbsp;    public Map&lt;String, Object&gt; recordd(
+&nbsp;            @PathVariable String studentName,
+&nbsp;            @PathVariable String courseName,
+&nbsp;            @RequestParam String itemType,  // VIDEO | QUIZ
+&nbsp;            @RequestParam String itemKey   // URL string or quiz id/slug
+&nbsp;
+&nbsp;    ) {
+<b class="nc">&nbsp;        String percent = progressService.recordConsumption(studentName,courseName, itemType, itemKey);</b>
+<b class="nc">&nbsp;        return Map.of(&quot;studentName&quot;,studentName, &quot;courseName&quot;, courseName, &quot;progressPercent&quot;, percent);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves the current progress percentage of a student
+&nbsp;     * for a specific course.
+&nbsp;     *
+&nbsp;     * @param studentName name of the student
+&nbsp;     * @param courseName  name of the course
+&nbsp;     * @return a map containing:
+&nbsp;     *         &lt;ul&gt;
+&nbsp;     *             &lt;li&gt;studentName&lt;/li&gt;
+&nbsp;     *             &lt;li&gt;courseName&lt;/li&gt;
+&nbsp;     *             &lt;li&gt;progressPercent&lt;/li&gt;
+&nbsp;     *         &lt;/ul&gt;
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/{studentName}/{courseName}&quot;)
+&nbsp;    public Map&lt;String, Object&gt; getProgress(
+&nbsp;            @PathVariable String studentName,
+&nbsp;            @PathVariable String courseName) {
+<b class="nc">&nbsp;        String percent = progressService.getProgressPercent(studentName, courseName);</b>
+<b class="nc">&nbsp;        return Map.of(&quot;studentName&quot;, studentName, &quot;courseName&quot;, courseName, &quot;progressPercent&quot;, percent);</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-02-19 14:38</div>
+</div>
+</body>
+</html>

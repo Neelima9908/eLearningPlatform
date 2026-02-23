@@ -1,0 +1,410 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > StudentService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.elearning.student_service.service</a>
+</div>
+
+<h1>Coverage Summary for Class: StudentService (com.elearning.student_service.service)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">StudentService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    54.5%
+  </span>
+  <span class="absValue">
+    (6/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    25%
+  </span>
+  <span class="absValue">
+    (6/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    46.9%
+  </span>
+  <span class="absValue">
+    (30/64)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.elearning.student_service.service;
+&nbsp;import com.elearning.student_service.dto.*;
+&nbsp;import lombok.extern.slf4j.Slf4j;
+&nbsp;import org.springframework.security.crypto.password.PasswordEncoder;
+&nbsp;
+&nbsp;import com.elearning.student_service.exception.ResourceNotFoundException;
+&nbsp;import com.elearning.student_service.feign.CourseClient;
+&nbsp;import com.elearning.student_service.model.Certificate;
+&nbsp;import com.elearning.student_service.model.Enrollment;
+&nbsp;import com.elearning.student_service.model.Student;
+&nbsp;import com.elearning.student_service.model.StudentCourseProgress;
+&nbsp;import com.elearning.student_service.repo.CertificateRepository;
+&nbsp;import com.elearning.student_service.repo.EnrollmentRepository;
+&nbsp;import com.elearning.student_service.repo.StudentCourseProgressRepository;
+&nbsp;import com.elearning.student_service.repo.StudentRepository;
+&nbsp;import org.springframework.dao.DataIntegrityViolationException;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import org.springframework.web.server.ResponseStatusException;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Service layer responsible for handling student-related business logic.
+&nbsp; *
+&nbsp; * &lt;p&gt;
+&nbsp; * Responsibilities include:
+&nbsp; * &lt;ul&gt;
+&nbsp; *     &lt;li&gt;Student registration and authentication&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Course enrollment&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Student profile management&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Certificate retrieval&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Student deletion and cleanup&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Inter-service communication with Course Service&lt;/li&gt;
+&nbsp; * &lt;/ul&gt;
+&nbsp; * &lt;/p&gt;
+&nbsp; *
+&nbsp; * &lt;p&gt;
+&nbsp; * Integrates with:
+&nbsp; * &lt;ul&gt;
+&nbsp; *     &lt;li&gt;{@code CourseClient} (Feign) for course validation and retrieval&lt;/li&gt;
+&nbsp; *     &lt;li&gt;Local repositories for persistence&lt;/li&gt;
+&nbsp; * &lt;/ul&gt;
+&nbsp; * &lt;/p&gt;
+&nbsp; */
+&nbsp;@Service
+<b class="fc">&nbsp;@Slf4j</b>
+&nbsp;public class StudentService {
+&nbsp;
+&nbsp;    private final StudentRepository studentRepository;
+&nbsp;
+&nbsp;    private final EnrollmentRepository enrollmentRepository;
+&nbsp;
+&nbsp;    private final CourseClient courseClient;
+&nbsp;
+&nbsp;    private final CertificateRepository certificateRepository;
+&nbsp;
+&nbsp;    private final StudentCourseProgressRepository studentCourseProgressRepository;
+&nbsp;    PasswordEncoder passwordEncoder;
+&nbsp;    /**
+&nbsp;     * Constructor-based dependency injection.
+&nbsp;     *
+&nbsp;     * @param studentRepository                repository for student persistence
+&nbsp;     * @param enrollmentRepository             repository for enrollment persistence
+&nbsp;     * @param courseClient                     Feign client for Course Service
+&nbsp;     * @param certificateRepository            repository for certificate persistence
+&nbsp;     * @param studentCourseProgressRepository  repository for tracking course progress
+&nbsp;     */
+<b class="fc">&nbsp;    StudentService(StudentRepository studentRepository,EnrollmentRepository enrollmentRepository,CourseClient courseClient,CertificateRepository certificateRepository,StudentCourseProgressRepository studentCourseProgressRepository,PasswordEncoder passwordEncoder ) {</b>
+<b class="fc">&nbsp;        this.studentRepository = studentRepository;</b>
+<b class="fc">&nbsp;        this.enrollmentRepository = enrollmentRepository;</b>
+<b class="fc">&nbsp;        this.courseClient = courseClient;</b>
+<b class="fc">&nbsp;        this.certificateRepository = certificateRepository;</b>
+<b class="fc">&nbsp;        this.studentCourseProgressRepository = studentCourseProgressRepository;</b>
+<b class="fc">&nbsp;        this.passwordEncoder = passwordEncoder;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Enrolls a student in a course.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;
+&nbsp;     * Process:
+&nbsp;     * &lt;ol&gt;
+&nbsp;     *     &lt;li&gt;Validate course existence via Course Service&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;Validate student existence locally&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;Ensure student is not already enrolled&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;Create Enrollment and StudentCourseProgress record&lt;/li&gt;
+&nbsp;     * &lt;/ol&gt;
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param studentName student username
+&nbsp;     * @param courseName  course name
+&nbsp;     * @return persisted Enrollment entity
+&nbsp;     * @throws ResponseStatusException if validation fails
+&nbsp;     */
+&nbsp;    public Enrollment enroll(String studentName, String courseName) {
+&nbsp;
+&nbsp;        // Normalize course name to enforce case-insensitive uniqueness
+<b class="fc">&nbsp;        String normalizedCourse = normalizeCourseName(courseName);</b>
+<b class="fc">&nbsp;        log.info(&quot;hii enroll&quot;);</b>
+&nbsp;        // 1) Check course exists (remote)
+<b class="fc">&nbsp;        Boolean exists = courseClient.existsByCourseName(courseName);</b>
+<b class="pc">&nbsp;        if (!exists) {</b>
+<b class="fc">&nbsp;            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Course not found: &quot; + courseName);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // 2) Check student exists (local)
+<b class="nc">&nbsp;        Student student = studentRepository.findByStudentName(studentName)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Student not found: &quot; + studentName));</b>
+&nbsp;
+<b class="nc">&nbsp;        for(Enrollment enrollment : student.getEnrollments()) {</b>
+<b class="nc">&nbsp;                if(enrollment.getCourseName().equals(courseName)){</b>
+<b class="nc">&nbsp;                    throw new ResponseStatusException(</b>
+&nbsp;                            HttpStatus.NOT_FOUND,
+&nbsp;                            &quot;Student &#39;&quot; + studentName + &quot;&#39; is already enrolled in course &#39;&quot; + courseName + &quot;&#39;&quot;
+&nbsp;                    );
+&nbsp;                }
+&nbsp;        }
+&nbsp;        // 4) Create &amp; persist
+<b class="nc">&nbsp;        Enrollment enrollment = new Enrollment(courseName);</b>
+&nbsp;
+<b class="nc">&nbsp;        student.addEnrollment(enrollment);</b>
+<b class="nc">&nbsp;        studentRepository.save(student);</b>
+&nbsp;
+<b class="nc">&nbsp;        StudentCourseProgress progress = new StudentCourseProgress();</b>
+<b class="nc">&nbsp;        progress.setCourseName(normalizedCourse);</b>
+<b class="nc">&nbsp;        progress.setStudentName(student.getStudentName());</b>
+<b class="nc">&nbsp;        studentCourseProgressRepository.save(progress);</b>
+&nbsp;
+&nbsp;
+&nbsp;        try {
+&nbsp;            // Save directly or via cascade on student—direct save is simpler and avoids collection pitfalls
+<b class="nc">&nbsp;            return enrollmentRepository.save(enrollment);</b>
+&nbsp;        } catch (DataIntegrityViolationException ex) {
+&nbsp;            // 5) Race-condition safety: if two requests hit at once
+<b class="nc">&nbsp;            throw new ResponseStatusException(HttpStatus.CONFLICT, &quot;Student is already enrolled in this course&quot;, ex);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Normalizes course name for case-insensitive comparison.
+&nbsp;     *
+&nbsp;     * @param name raw course name
+&nbsp;     * @return trimmed and lowercase course name
+&nbsp;     */
+&nbsp;    private String normalizeCourseName(String name) {
+&nbsp;
+<b class="pc">&nbsp;        return name == null ? null : name.trim().toLowerCase();</b>
+&nbsp;    }
+&nbsp;    /**
+&nbsp;     * Normalizes student identifier for consistency.
+&nbsp;     *
+&nbsp;     * @param studentName raw student name
+&nbsp;     * @return trimmed and lowercase student name
+&nbsp;     */
+&nbsp;    private String normalizeEmail(String studentName) {
+<b class="nc">&nbsp;        return studentName == null ? null : studentName.trim().toLowerCase();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves a student by username.
+&nbsp;     *
+&nbsp;     * @param studentName student username
+&nbsp;     * @return Student entity
+&nbsp;     * @throws ResourceNotFoundException if not found
+&nbsp;     */
+&nbsp;
+&nbsp;    public Student getStudent(String studentName) {
+<b class="nc">&nbsp;        return studentRepository.findByStudentName(studentName)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Student not found: &quot; + studentName));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Registers a new student.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;
+&nbsp;     * Ensures username uniqueness and encodes password before saving.
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param student student entity containing registration details
+&nbsp;     * @return persisted Student entity
+&nbsp;     * @throws ResponseStatusException if username already exists
+&nbsp;     */
+&nbsp;    public Student createStudent(Student student) {
+<b class="fc">&nbsp;        Boolean existing = studentRepository.existsByStudentName(student.getStudentName());</b>
+<b class="fc">&nbsp;        if (Boolean.TRUE.equals(existing)) {</b>
+<b class="fc">&nbsp;            throw new ResponseStatusException(</b>
+&nbsp;                    HttpStatus.CONFLICT,
+<b class="fc">&nbsp;                    &quot;Student with username &#39;&quot; + student.getStudentName()+ &quot;&#39; already exists&quot;</b>
+&nbsp;            );
+&nbsp;        }
+<b class="fc">&nbsp;        Student newstudent = new Student(</b>
+<b class="fc">&nbsp;                student.getStudentName(),</b>
+<b class="fc">&nbsp;                student.getEmail(),</b>
+<b class="fc">&nbsp;                passwordEncoder.encode(student.getPassword())</b>
+&nbsp;        );
+<b class="fc">&nbsp;        return studentRepository.save(newstudent);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Updates student profile information.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;
+&nbsp;     * Only non-null fields from {@link StudentDTO} are applied.
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param studentName    current student username
+&nbsp;     * @param updatedStudent updated student DTO
+&nbsp;     * @return updated Student entity
+&nbsp;     * @throws ResourceNotFoundException if student does not exist
+&nbsp;     */
+&nbsp;    public Student updateStudent(String studentName, StudentDTO updatedStudent) {
+<b class="nc">&nbsp;        Student existingStudent = studentRepository.findByStudentName(studentName)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Student not found with id: &quot; + studentName));</b>
+<b class="nc">&nbsp;    if(existingStudent!=null) {</b>
+&nbsp;        // Update only if a non-empty value is provided
+<b class="nc">&nbsp;        if (updatedStudent.getStudentName() != null) {</b>
+<b class="nc">&nbsp;            existingStudent.setStudentName(updatedStudent.getStudentName());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updatedStudent.getEmail() != null) {</b>
+<b class="nc">&nbsp;            existingStudent.setEmail(updatedStudent.getEmail());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return studentRepository.save(existingStudent);</b>
+&nbsp;    }
+<b class="nc">&nbsp;    return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Deletes a student and associated data.
+&nbsp;     *
+&nbsp;     * &lt;p&gt;
+&nbsp;     * Deletes:
+&nbsp;     * &lt;ul&gt;
+&nbsp;     *     &lt;li&gt;Enrollments&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;Certificates&lt;/li&gt;
+&nbsp;     *     &lt;li&gt;Student record&lt;/li&gt;
+&nbsp;     * &lt;/ul&gt;
+&nbsp;     * &lt;/p&gt;
+&nbsp;     *
+&nbsp;     * @param studentName student username
+&nbsp;     */
+&nbsp;   public void deleteStudent(String studentName)
+&nbsp;    {
+<b class="nc">&nbsp;        Optional&lt;Student&gt; studentOptional=studentRepository.findByStudentName(studentName);</b>
+<b class="nc">&nbsp;        if(studentOptional.isPresent()) {</b>
+<b class="nc">&nbsp;            Student student = studentOptional.get();</b>
+<b class="nc">&nbsp;            for (Enrollment e : student.getEnrollments()) {</b>
+<b class="nc">&nbsp;                enrollmentRepository.deleteById(e.getEnrollmentId());</b>
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;        certificateRepository.deleteByStudentName(studentName);</b>
+<b class="nc">&nbsp;         studentRepository.deleteByStudentName(studentName);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /* ---------- AUTHENTICATION ---------- */
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Authenticates a student using username and password.
+&nbsp;     *
+&nbsp;     * @param request login request DTO
+&nbsp;     * @return authenticated Student entity
+&nbsp;     * @throws RuntimeException         if username not found
+&nbsp;     * @throws IllegalArgumentException if password mismatch
+&nbsp;     */
+&nbsp;
+&nbsp;    public Student authenticate(LoginRequest request) {
+&nbsp;
+<b class="fc">&nbsp;        Student student =studentRepository.findByStudentName(request.getUserName())</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Invalid credentials&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        if (!passwordEncoder.matches(</b>
+<b class="fc">&nbsp;                request.getPassword(),</b>
+<b class="fc">&nbsp;                student.getPassword())) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;Invalid credentials&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return student;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Retrieves all available courses from Course Service.
+&nbsp;     *
+&nbsp;     * @return list of {@link CourseDTO}
+&nbsp;     */
+&nbsp;    public List&lt;CourseDTO&gt; getAllCourses() {
+<b class="nc">&nbsp;        return courseClient.getAllCourses();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-02-19 14:38</div>
+</div>
+</body>
+</html>

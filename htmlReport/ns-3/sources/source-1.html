@@ -1,0 +1,154 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > KafkaConsumerConfig</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.elearning.certificate_service.config</a>
+</div>
+
+<h1>Coverage Summary for Class: KafkaConsumerConfig (com.elearning.certificate_service.config)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">KafkaConsumerConfig</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.elearning.certificate_service.config;
+&nbsp;
+&nbsp;import com.elearning.certificate_service.dto.CertificateRequest;
+&nbsp;import org.apache.kafka.clients.consumer.ConsumerConfig;
+&nbsp;import org.apache.kafka.common.serialization.StringDeserializer;
+&nbsp;import org.springframework.context.annotation.Bean;
+&nbsp;import org.springframework.context.annotation.Configuration;
+&nbsp;import org.springframework.kafka.annotation.EnableKafka;
+&nbsp;import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+&nbsp;import org.springframework.kafka.core.ConsumerFactory;
+&nbsp;import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+&nbsp;import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+&nbsp;
+&nbsp;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;@Configuration
+&nbsp;@EnableKafka
+<b class="nc">&nbsp;public class KafkaConsumerConfig {</b>
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public ConsumerFactory&lt;String,CertificateRequest&gt; consumerFactory() {
+&nbsp;
+<b class="nc">&nbsp;        JacksonJsonDeserializer&lt;CertificateRequest&gt; deserializer =</b>
+&nbsp;                new JacksonJsonDeserializer&lt;&gt;(CertificateRequest.class);
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; props = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, &quot;localhost:9092&quot;);</b>
+<b class="nc">&nbsp;        props.put(ConsumerConfig.GROUP_ID_CONFIG, &quot;management-service&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return new DefaultKafkaConsumerFactory&lt;&gt;(</b>
+&nbsp;                props,
+&nbsp;                new StringDeserializer(),
+&nbsp;                deserializer
+&nbsp;        );
+&nbsp;    }
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public ConcurrentKafkaListenerContainerFactory&lt;String, CertificateRequest&gt;
+&nbsp;    kafkaListenerContainerFactory() {
+&nbsp;
+<b class="nc">&nbsp;        ConcurrentKafkaListenerContainerFactory&lt;String, CertificateRequest&gt; factory =</b>
+&nbsp;                new ConcurrentKafkaListenerContainerFactory&lt;&gt;();
+&nbsp;
+<b class="nc">&nbsp;        factory.setConsumerFactory(consumerFactory());</b>
+<b class="nc">&nbsp;        return factory;</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-02-19 14:38</div>
+</div>
+</body>
+</html>
